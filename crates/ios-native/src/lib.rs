@@ -9,6 +9,7 @@ use std::sync::{Mutex, OnceLock};
 
 use audiobridge_core::pairing::PairingInfo;
 use audiobridge_core::session::{Hub, HubConfig};
+use audiobridge_core::proto::PhoneControls;
 use audiobridge_core::audio::PlayoutHandle;
 use tokio::runtime::Runtime;
 
@@ -50,7 +51,7 @@ pub unsafe extern "C" fn audiobridge_ios_start(
             .build().map_err(|e| e.to_string())?;
         let hub = runtime.block_on(Hub::start(HubConfig { data_dir, device_name, app_version }))
             .map_err(|e| format!("start AudioBridge hub: {e:#}"))?;
-        let output = hub.pc_audio_playout();
+        // This first milestone is strictly receive-only: never advertise a usable phone mic.\n        hub.set_phone_controls(PhoneControls { mic: false, mic_ready: false, volume: None });\n        let output = hub.pc_audio_playout();
         let mut slot = receiver().lock().map_err(|e| e.to_string())?;
         *slot = Some(Receiver { _runtime: runtime, hub, output });
         Ok(())
@@ -114,7 +115,7 @@ pub unsafe extern "C" fn audiobridge_ios_status(dst: *mut c_char, capacity: usiz
                     "connected": snapshot.peers.iter().any(|p| p.status.state == audiobridge_core::session::ConnState::Connected),
                     "audioActive": snapshot.pc_audio_active,
                     "peers": snapshot.peers.iter().map(|p| serde_json::json!({
-                        "id": p.id, "name": p.status.peer_name, "state": format!("{:?}", p.status.state)
+                        "id": &p.id, "name": p.status.peer_name.as_deref(), "state": format!("{:?}", p.status.state)
                     })).collect::<Vec<_>>()
                 }).to_string()
             }
