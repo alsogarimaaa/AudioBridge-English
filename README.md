@@ -29,6 +29,7 @@ Pair once by scanning a QR code. After that both apps run in the background, sta
 - **One-scan pairing.** The PC shows a QR code, the phone scans it, and that's it.
 - **Works across networks.** Peer-to-peer over [iroh](https://iroh.computer) QUIC: LAN, NAT hole punching, Tailscale, or an encrypted relay as a last resort. The phone and the PC don't need to share a Wi-Fi network.
 - **Several PCs at once.** Pair up to 8 computers (desktop, laptop, …). Their audio is mixed, and the mic goes only to the ones that use it. Mute one PC, or all of them with a single button, right from the phone; they stay connected.
+- **Two phones at once.** The PC can stream audio to two Android phones simultaneously. The first phone can provide the microphone; the second is listen-only.
 - **Volumes multiply.** PC speakers: app × PC volume. Phone: app × PC volume × phone volume, in either mode: turning the PC down or muting it quiets the phone too; the phone's own volume (its buttons, «Наушники» in the app) only changes the phone.
 - **Full remote control from either side.** From the PC: PC and phone volume, the phone mic, and the default mic. From the phone: the PC's audio and mic switches, its volume and mute. The PC's "Mic" switch does everything at once: it turns the phone mic on and makes the virtual mic the default mic; switching it off restores your previous mic.
 - **Headphone buttons control the music on the PC.** With the earbuds connected to the phone, double tap pauses/resumes and triple tap skips tracks in the PC's player (Yandex Music, Spotify, a browser — anything in the Windows media overlay, or any MPRIS player on Linux), also with the phone screen off. With several PCs, the buttons control exactly one: the one playing, or the one you pick. A "Single earbud" mode lets you choose the 2- and 3-tap actions so either earbud alone can do everything. Volume taps keep changing the phone volume (what you hear): Android doesn't tell apps about them, so they can't be remapped.
@@ -48,7 +49,7 @@ The UI is in Russian for now. Translations are welcome.
 
 ## Install
 
-1. Download `AudioBridge.apk` and the PC app from [Releases](https://github.com/Lyten02/AudioBridge/releases): `AudioBridge.exe` for Windows, `audiobridge-<version>-1-x86_64.pkg.tar.zst` (Arch) or `AudioBridge-<version>-linux-x86_64.tar.gz` (any distro) for Linux.
+1. Download `AudioBridge.apk` and the PC app from [Releases](https://github.com/alsogarimaaa/AudioBridge-English/releases): `AudioBridge.exe` for Windows, `audiobridge-<version>-1-x86_64.pkg.tar.zst` (Arch) or `AudioBridge-<version>-linux-x86_64.tar.gz` (any distro) for Linux.
 2. **PC:** run `AudioBridge.exe`. It installs itself to `%LOCALAPPDATA%\Programs\AudioBridge`, enables autostart and shows a QR code. Allow it through the Windows firewall.
    **Linux:** `sudo pacman -U audiobridge-*.pkg.tar.zst`, or unpack the `.tar.gz` and run `./install.sh` (installs to `~/.local` for your user; `./install.sh --uninstall` removes it). Start «AudioBridge» from the app launcher; it enables autostart at login and shows a QR code.
 3. **Phone:** install the APK, open it, tap «Добавить компьютер» (Add computer) and scan the QR code.
