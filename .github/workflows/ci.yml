@@ -57,7 +57,7 @@ jobs:
         run: cargo clippy -p audiobridge-desktop --target x86_64-pc-windows-msvc --all-targets -- -D warnings
       - name: Build
         run: cargo build -p audiobridge-desktop --release --target x86_64-pc-windows-msvc
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: AudioBridge.exe
           path: target/x86_64-pc-windows-msvc/release/AudioBridge.exe
@@ -89,7 +89,7 @@ jobs:
       - name: Clippy
         # after the build: it needs ui/dist
         run: cd ui/src-tauri && cargo clippy --all-targets -- -D warnings
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-ui
           path: ui/src-tauri/target/release/audiobridge-ui
@@ -120,7 +120,7 @@ jobs:
         run: |
           cargo build -p audiobridge-desktop --release
           bash scripts/package-linux.sh target/release/AudioBridge linux-ui/audiobridge-ui
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: AudioBridge-linux-x86_64
           path: target/dist/*
@@ -162,13 +162,13 @@ jobs:
             npm run tauri android build -- --apk --target aarch64
             cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk ../AudioBridge.apk
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'pull_request'
         with:
           name: app-debug.apk
           path: ui/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
           name: AudioBridge.apk
