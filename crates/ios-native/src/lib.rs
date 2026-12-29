@@ -7,14 +7,14 @@ use std::path::PathBuf;
 use std::ptr;
 use std::sync::{Mutex, OnceLock};
 
-use audiobridge_core::pairing::PairingInfo;
-use audiobridge_core::session::{Hub, HubConfig};
-use audiobridge_core::proto::PhoneControls;
 use audiobridge_core::audio::PlayoutHandle;
+use audiobridge_core::pairing::PairingInfo;
+use audiobridge_core::proto::PhoneControls;
+use audiobridge_core::session::{Hub, HubConfig};
 use tokio::runtime::Runtime;
 
 struct Receiver {
-    _runtime: Runtime,
+    runtime: Runtime,
     hub: Hub,
     output: PlayoutHandle,
 }
@@ -48,19 +48,29 @@ pub unsafe extern "C" fn audiobridge_ios_start(
             .worker_threads(2)
             .enable_all()
             .thread_name("audiobridge-ios")
-            .build().map_err(|e| e.to_string())?;
-        let hub = runtime.block_on(Hub::start(HubConfig { data_dir, device_name, app_version }))
+            .build()
+            .map_err(|e| e.to_string())?;
+        let hub = runtime
+            .block_on(Hub::start(HubConfig { data_dir, device_name, app_version }))
             .map_err(|e| format!("start AudioBridge hub: {e:#}"))?;
-        // This first milestone is strictly receive-only: never advertise a usable phone mic.\n        hub.set_phone_controls(PhoneControls { mic: false, mic_ready: false, volume: None });\n        let output = hub.pc_audio_playout();
+
+        // Receive-only milestone: do not advertise a usable phone microphone.
+        hub.set_phone_controls(PhoneControls { mic: false, mic_ready: false, volume: None });
+        let output = hub.pc_audio_playout();
         let mut slot = receiver().lock().map_err(|e| e.to_string())?;
-        *slot = Some(Receiver { _runtime: runtime, hub, output });
+        if slot.is_some() {
+            return Err("AudioBridge iOS receiver is already started".into());
+        }
+        *slot = Some(Receiver { runtime, hub, output });
         Ok(())
     }));
-    match result { Ok(Ok(())) => 0, _ => -1 }
+    match result {
+        Ok(Ok(())) => 0,
+        _ => -1,
+    }
 }
 
 /// Adds or replaces a paired PC using its audiobridge://pair URI.
-/// Returns 0 on success and -1 on invalid input or if start() has not succeeded.
 #[no_mangle]
 pub unsafe extern "C" fn audiobridge_ios_add_peer(uri: *const c_char) -> i32 {
     let result = std::panic::catch_unwind(|| -> Result<(), String> {
@@ -72,36 +82,65 @@ pub unsafe extern "C" fn audiobridge_ios_add_peer(uri: *const c_char) -> i32 {
         state.hub.wake();
         Ok(())
     });
-    match result { Ok(Ok(())) => 0, _ => -1 }
+    match result {
+        Ok(Ok(())) => 0,
+        _ => -1,
+    }
 }
 
-/// Removes all paired PCs. Returns 0 on success, -1 if not started.
+/// Removes all paired PCs.
 #[no_mangle]
 pub extern "C" fn audiobridge_ios_disconnect() -> i32 {
     match receiver().lock() {
         Ok(slot) => match slot.as_ref() {
-            Some(state) => { state.hub.set_peers(Vec::new()); 0 },
+            Some(state) => {
+                state.hub.set_peers(Vec::new());
+                0
+            }
             None => -1,
         },
         Err(_) => -1,
     }
 }
 
-/// Fills an interleaved stereo float buffer with 48 kHz audio. The buffer is zeroed on
-/// invalid input or when the receiver is not started. Returns the number of samples written.
+/// Stops the receiver and closes its network endpoint.
+#[no_mangle]
+pub extern "C" fn audiobridge_ios_stop() -> i32 {
+    let state = match receiver().lock() {
+        Ok(mut slot) => slot.take(),
+        Err(_) => return -1,
+    };
+    if let Some(state) = state {
+        let Receiver { runtime, hub, output } = state;
+        drop(output);
+        runtime.block_on(hub.shutdown());
+        drop(runtime);
+        0
+    } else {
+        -1
+    }
+}
+
+/// Fills an interleaved stereo float buffer with 48 kHz audio.
+/// The current scaffold uses a mutex and is not yet suitable for a hard real-time callback.
 #[no_mangle]
 pub unsafe extern "C" fn audiobridge_ios_render(output: *mut f32, frames: usize) -> usize {
-    if output.is_null() || frames == 0 { return 0; }
+    if output.is_null() || frames == 0 {
+        return 0;
+    }
     let samples = frames.saturating_mul(2);
     let buffer = std::slice::from_raw_parts_mut(output, samples);
     buffer.fill(0.0);
-    let Ok(mut slot) = receiver().lock() else { return samples; };
-    if let Some(state) = slot.as_mut() { state.output.fill(buffer); }
+    let Ok(mut slot) = receiver().lock() else {
+        return samples;
+    };
+    if let Some(state) = slot.as_mut() {
+        state.output.fill(buffer);
+    }
     samples
 }
 
 /// A compact JSON status snapshot for Swift/UI. Returns required byte count including NUL.
-/// If dst is non-null, writes at most capacity bytes.
 #[no_mangle]
 pub unsafe extern "C" fn audiobridge_ios_status(dst: *mut c_char, capacity: usize) -> usize {
     let json = match receiver().lock() {
@@ -112,12 +151,16 @@ pub unsafe extern "C" fn audiobridge_ios_status(dst: *mut c_char, capacity: usiz
                 serde_json::json!({
                     "started": true,
                     "peerCount": snapshot.peers.len(),
-                    "connected": snapshot.peers.iter().any(|p| p.status.state == audiobridge_core::session::ConnState::Connected),
-                    "audioActive": snapshot.pc_audio_active,
+                    "connected": snapshot.peers.iter().any(|p| {
+                        p.status.state == audiobridge_core::session::ConnState::Connected
+                    }),
                     "peers": snapshot.peers.iter().map(|p| serde_json::json!({
-                        "id": &p.id, "name": p.status.peer_name.as_deref(), "state": format!("{:?}", p.status.state)
+                        "id": &p.id,
+                        "name": p.status.peer_name.as_deref(),
+                        "state": format!("{:?}", p.status.state)
                     })).collect::<Vec<_>>()
-                }).to_string()
+                })
+                .to_string()
             }
             None => r#"{"started":false}"#.to_owned(),
         },
