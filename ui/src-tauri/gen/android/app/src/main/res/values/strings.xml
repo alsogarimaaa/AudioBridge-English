@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">AudioBridge</string>
+
+    <!-- Notification -->
+    <string name="channel_status">Connection status</string>
+    <string name="channel_status_desc">Ongoing notification while AudioBridge runs in the background</string>
+    <string name="notif_connected">Connected: %1$s</string>
+    <string name="notif_connected_one_path">Connected: %1$s · %2$s</string>
+    <string name="notif_connecting">Connecting…</string>
+    <string name="notif_offline">No connection</string>
+    <string name="notif_dormant">Computers are offline. Search paused</string>
+    <string name="notif_action_connect">Connect</string>
+    <string name="notif_mic_live">Microphone is streaming to the PC</string>
+    <string name="notif_mic_ready">Microphone is on</string>
+    <string name="notif_action_mic_on">Turn mic on</string>
+    <string name="notif_action_mic_off">Turn mic off</string>
+    <string name="notif_action_mute_all">Mute</string>
+    <string name="notif_action_unmute_all">Unmute</string>
+
+    <!-- Paths -->
+    <string name="path_lan">Local network</string>
+    <string name="path_tailscale">Tailscale</string>
+    <string name="path_direct">Direct over the internet</string>
+    <string name="path_relay">Via relay server</string>
+
+    <!-- Onboarding -->
+    <string name="scan_failed">Could not open the QR scanner</string>
+    <string name="scan_invalid">This is not an AudioBridge QR code</string>
+    <string name="pc_added">Computer %1$s added</string>
+    <string name="pc_updated">Computer %1$s updated</string>
+
+    <!-- Mic -->
+    <string name="mic_permission_denied">The microphone needs permission to work</string>
+
+    <!-- Headphone buttons -->
+    <string name="headset_media_source">%1$s on %2$s</string>
+</resources>
