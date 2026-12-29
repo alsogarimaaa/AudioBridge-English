@@ -49,17 +49,20 @@ jobs:
         run: cargo test -p audiobridge-android
 
   desktop:
-    name: Desktop (cargo-xwin)
+    name: Desktop (Windows MSVC)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, audiobridge]
-    env:
-      CARGO_BUILD_JOBS: 2
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
       - name: Clippy
-        run: cargo xwin clippy -p audiobridge-desktop --target x86_64-pc-windows-msvc --all-targets -- -D warnings
+        run: cargo clippy -p audiobridge-desktop --target x86_64-pc-windows-msvc --all-targets -- -D warnings
       - name: Build
-        run: cargo xwin build -p audiobridge-desktop --release --target x86_64-pc-windows-msvc
+        run: cargo build -p audiobridge-desktop --release --target x86_64-pc-windows-msvc
       - uses: actions/upload-artifact@v4
         with:
           name: AudioBridge.exe
