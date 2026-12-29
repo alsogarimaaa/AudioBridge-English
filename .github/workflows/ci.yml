@@ -20,7 +20,7 @@ env:
 # and keeps untrusted pull-request code away from persistent self-hosted machines.
 jobs:
   rust:
-    name: Rust (core + android)
+    name: Rust (core + android + iOS bridge)
     # required to merge into main, so it does not depend on the self-hosted runner
     runs-on: ubuntu-latest
     steps:
@@ -34,7 +34,7 @@ jobs:
         with:
           tool: cargo-ndk@4
       - name: Clippy (host)
-        run: cargo clippy -p audiobridge-core -p audiobridge-android --all-targets -- -D warnings
+        run: cargo clippy -p audiobridge-core -p audiobridge-android -p audiobridge-ios --all-targets -- -D warnings
       - name: Clippy (android arm64)
         run: cargo ndk -t arm64-v8a --platform 26 clippy -p audiobridge-android --all-targets -- -D warnings
       - name: Core tests
@@ -42,6 +42,8 @@ jobs:
         run: cargo test -p audiobridge-core --lib --test rt_alloc
       - name: Android native host tests
         run: cargo test -p audiobridge-android
+      - name: iOS bridge host check
+        run: cargo check -p audiobridge-ios
 
   desktop:
     name: Desktop (Windows MSVC)
