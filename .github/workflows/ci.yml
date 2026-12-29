@@ -145,9 +145,13 @@ jobs:
           targets: aarch64-linux-android
       - uses: Swatinem/rust-cache@v2
       - name: Android SDK and NDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android NDK
-        run: sdkmanager "ndk;30.0.16248370"
+        uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+            ndk;30.0.16248370
       - name: Install cargo-ndk
         uses: taiki-e/install-action@v2
         with:
