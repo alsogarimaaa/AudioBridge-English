@@ -105,3 +105,7 @@ Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE). Bundled libopus is BSD-3-Clause (`crates/opus-sys/opus/COPYING`).
+
+## Credits
+
+Based on [AudioBridge](https://github.com/Lyten02/AudioBridge) by Konstantin (Lyten02), used under the MIT License.
