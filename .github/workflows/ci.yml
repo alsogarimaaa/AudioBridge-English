@@ -120,7 +120,7 @@ jobs:
       - name: Build + package (tar.gz, pacman)
         run: |
           cargo build -p audiobridge-desktop --release
-          scripts/package-linux.sh target/release/AudioBridge linux-ui/audiobridge-ui
+          bash scripts/package-linux.sh target/release/AudioBridge linux-ui/audiobridge-ui
       - uses: actions/upload-artifact@v4
         with:
           name: AudioBridge-linux-x86_64
@@ -161,7 +161,7 @@ jobs:
             npm run tauri android build -- --apk --debug --target aarch64
           else
             npm run tauri android build -- --apk --target aarch64
-            cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk ../AudioBridge.apk
+            cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk ../AudioBridge.apk
           fi
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
